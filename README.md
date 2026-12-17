@@ -37,10 +37,10 @@ Studio 2022 либо выполните `publish-windows.ps1` в PowerShell. С�
 
 ## Файлы результата
 
-- `ChudoObuv.sln` и `ChudoObuv.App/` — исходный код WPF-приложения.
-- `database.sql` — схема SQLite и импортированные данные.
-- `diagram.chudo_obuv.pdf` — ER-диаграмма базы данных.
-- `publish/win-x64/` — исполняемая самодостаточная публикация для Windows x64.
+- `ChudoObuv.sln` и `ChudoObuv.App/` - исходный код WPF-приложения.
+- `database.sql` - схема SQLite и импортированные данные.
+- `diagram.chudo_obuv.pdf` - ER-диаграмма базы данных.
+- `publish/win-x64/` - исполняемая самодостаточная публикация для Windows x64.
 При первом запуске скрипт создаёт локальную базу из `database.sql`; существующая
 база пользователя не перезаписывается.
 
