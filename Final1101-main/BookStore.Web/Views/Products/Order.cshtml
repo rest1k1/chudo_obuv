@@ -1,0 +1,36 @@
+﻿@model BookStore.Web.Models.Product
+
+@{
+    ViewData["Title"] = "Товар добавлен";
+}
+
+<div class="message-container">
+
+    <h1>Товар добавлен в заказ</h1>
+
+    <div class="success-card">
+
+        <h2>@Model.Name</h2>
+
+        <p>
+            Цена: @if (Model.Discount > 0)
+            {
+                <del>@Model.Price.ToString("N2") руб.</del>
+                <strong>@Model.DiscountedPrice.ToString("N2") руб.</strong>
+                <span>(скидка @Model.Discount%)</span>
+            }
+            else
+            {
+                <strong>@Model.Price.ToString("N2") руб.</strong>
+            }
+        </p>
+
+    </div>
+
+    <a class="back-button"
+       asp-controller="Products"
+       asp-action="Index">
+        Назад к каталогу
+    </a>
+
+</div>

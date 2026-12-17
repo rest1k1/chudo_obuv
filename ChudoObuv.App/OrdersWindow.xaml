@@ -1,0 +1,80 @@
+<Window x:Class="ChudoObuv.OrdersWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Управление заказами — Чудо Обувь"
+        Height="760"
+        Width="1180"
+        MinHeight="620"
+        MinWidth="900"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Calibri"
+        Icon="Assets/Чудо Обувь.ico"
+        Background="#FFFFFF">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="Список заказов" FontSize="22" FontWeight="Bold"
+                       VerticalAlignment="Center" />
+            <Button Content="Новый заказ" Click="NewOrder_Click" DockPanel.Dock="Right" />
+            <Button Content="Обновить" Click="Refresh_Click" DockPanel.Dock="Right" />
+        </DockPanel>
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DataGrid x:Name="OrdersGrid" Grid.Row="0" AutoGenerateColumns="False"
+                      IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single"
+                      SelectionChanged="Order_Changed">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="№" Binding="{Binding OrderId}" Width="60" />
+                    <DataGridTextColumn Header="Дата заказа" Binding="{Binding OrderDate, StringFormat=dd.MM.yyyy HH:mm}" Width="150" />
+                    <DataGridTextColumn Header="ФИО клиента" Binding="{Binding CustomerName}" Width="2*" />
+                    <DataGridTextColumn Header="Логин" Binding="{Binding CustomerLogin}" Width="*" />
+                    <DataGridTextColumn Header="Позиций" Binding="{Binding ItemCount}" Width="90" />
+                    <DataGridTextColumn Header="Итог" Binding="{Binding Total, StringFormat={}{0:N2} ₽}" Width="130" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <Grid Grid.Row="1" Margin="0,10,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <TextBlock Text="Состав выбранного заказа" FontSize="18" FontWeight="Bold"
+                               VerticalAlignment="Center" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <TextBlock Text="Дата:" VerticalAlignment="Center" Margin="4" />
+                        <DatePicker x:Name="OrderDateBox" Width="140" IsEnabled="False" />
+                        <Button x:Name="SaveDateButton" Content="Сохранить дату" Click="SaveDate_Click"
+                                IsEnabled="False" />
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid x:Name="LinesGrid" Grid.Row="1" Margin="0,8,0,0"
+                          AutoGenerateColumns="False" IsReadOnly="True"
+                          CanUserAddRows="False" SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Модель" Binding="{Binding ProductTitle}" Width="2*" />
+                        <DataGridTextColumn Header="Производство" Binding="{Binding Manufacturer}" Width="*" />
+                        <DataGridTextColumn Header="Размер" Binding="{Binding Size, StringFormat=0.##}" Width="80" />
+                        <DataGridTextColumn Header="Количество" Binding="{Binding Amount}" Width="100" />
+                        <DataGridTextColumn Header="Цена за пару" Binding="{Binding UnitPrice, StringFormat={}{0:N2} ₽}" Width="120" />
+                        <DataGridTextColumn Header="Сумма" Binding="{Binding Total, StringFormat={}{0:N2} ₽}" Width="120" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Добавить товар" Click="AddItem_Click" />
+                    <Button Content="Удалить позицию" Click="RemoveItem_Click" />
+                    <Button Content="Удалить заказ" Click="DeleteOrder_Click" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+        <Button Grid.Row="2" Content="Назад" Click="Back_Click" HorizontalAlignment="Left"
+                Margin="0,10,0,0" />
+    </Grid>
+</Window>

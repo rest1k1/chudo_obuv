@@ -1,0 +1,100 @@
+<Window x:Class="ChudoObuv.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ChudoObuv"
+        Title="Чудо Обувь — каталог"
+        Height="820"
+        Width="1280"
+        MinHeight="620"
+        MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Calibri"
+        Icon="Assets/Чудо Обувь.ico"
+        Background="#FFFFFF">
+    <Window.Resources>
+        <local:StockBrushConverter x:Key="StockBrushConverter" />
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#D2F6E7" Padding="12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Image Grid.Column="0" Source="Assets/logo.png" Height="56" Stretch="Uniform" />
+                <TextBlock Grid.Column="1" Text="Чудо Обувь" FontSize="26" FontWeight="Bold"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" />
+                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="UserText" Text="Гость" HorizontalAlignment="Right" Margin="4" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="OrdersButton" Content="Заказы" Click="Orders_Click" Visibility="Collapsed" />
+                        <Button x:Name="CartButton" Content="Корзина (0)" Click="Cart_Click" Visibility="Collapsed" />
+                        <Button x:Name="LoginButton" Content="Войти" Click="Login_Click" />
+                        <Button x:Name="LogoutButton" Content="Выйти" Click="Logout_Click" Visibility="Collapsed" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Margin="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" BorderBrush="#70B2AF" BorderThickness="1" CornerRadius="4"
+                    Padding="8" Margin="0,0,0,10">
+                <WrapPanel VerticalAlignment="Center">
+                    <TextBlock Text="Поиск:" VerticalAlignment="Center" Margin="4" />
+                    <TextBox x:Name="SearchBox" Width="240" TextChanged="Filters_Changed" />
+                    <TextBlock Text="Категория:" VerticalAlignment="Center" Margin="8,4,0,4" />
+                    <ComboBox x:Name="CategoryBox" Width="210" SelectionChanged="Filters_Changed" />
+                    <TextBlock Text="Сортировка:" VerticalAlignment="Center" Margin="8,4,0,4" />
+                    <ComboBox x:Name="SortBox" Width="210" SelectionChanged="Filters_Changed">
+                        <ComboBoxItem Content="Без сортировки" Tag="none" />
+                        <ComboBoxItem Content="Цена по возрастанию" Tag="price_asc" />
+                        <ComboBoxItem Content="Цена по убыванию" Tag="price_desc" />
+                    </ComboBox>
+                </WrapPanel>
+            </Border>
+            <Grid Grid.Row="1">
+                <ListView x:Name="ProductsList" BorderThickness="0"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="4" Padding="10" BorderBrush="#70B2AF" BorderThickness="1"
+                                    Background="{Binding AvailableAmount, Converter={StaticResource StockBrushConverter}}"
+                                    CornerRadius="4">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="150" />
+                                    </Grid.ColumnDefinitions>
+                                    <Image Grid.Column="0" Source="{Binding ImagePath}" Width="130" Height="130"
+                                           Stretch="Uniform" Margin="0,0,12,0" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Manufacturer, StringFormat={}{0} | }"
+                                                   FontSize="18" FontWeight="Bold" />
+                                        <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Category, StringFormat=Категория: {0}}" Margin="0,5,0,0" />
+                                        <TextBlock Text="{Binding AvailabilityText, StringFormat=Количество: {0}}" />
+                                        <TextBlock Text="{Binding Material, StringFormat=Состав: {0}}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayPrice, StringFormat={}{0:N2} ₽}" FontSize="20"
+                                                   FontWeight="Bold" HorizontalAlignment="Center" />
+                                        <Button Content="Подробнее" Tag="{Binding}" Click="Product_Click" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <TextBlock x:Name="EmptyText" Text="Товары не найдены" FontSize="20"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="Collapsed" />
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

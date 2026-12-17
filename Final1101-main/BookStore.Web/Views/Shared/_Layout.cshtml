@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        @ViewData["Title"] - BookStore
+    </title>
+
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="stylesheet"
+          href="~/css/site.css" />
+
+</head>
+
+<body>
+
+    <main>
+        <header class="site-header">
+            <img src="~/images/icon.png" alt="Логотип книжного магазина" />
+            <span>Книжный магазин</span>
+        </header>
+        @RenderBody()
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+<Window x:Class="ChudoObuv.NewOrderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Новый заказ — Чудо Обувь"
+        Height="650"
+        Width="760"
+        MinHeight="560"
+        MinWidth="650"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Calibri"
+        Icon="Assets/Чудо Обувь.ico"
+        Background="#FFFFFF">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="Клиент:" VerticalAlignment="Center" />
+        <ComboBox x:Name="CustomerBox" Grid.Row="1" DisplayMemberPath="FullName" />
+        <Grid Grid.Row="2" Margin="0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="260" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Поиск товара по наименованию:" Margin="4" />
+                <TextBox x:Name="SearchBox" TextChanged="Search_Changed" />
+                <ListBox x:Name="ProductsList" DisplayMemberPath="Title"
+                         SelectionChanged="Product_Changed" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                <TextBlock Text="Дата заказа:" Margin="4" />
+                <DatePicker x:Name="DateBox" />
+                <TextBlock Text="Размер:" Margin="4,12,4,0" />
+                <ComboBox x:Name="SizeBox" DisplayMemberPath="DisplayName" />
+                <TextBlock Text="Количество пар:" Margin="4,12,4,0" />
+                <TextBox x:Name="AmountBox" Text="1" />
+                <TextBlock x:Name="SelectedProductText" TextWrapping="Wrap" Margin="4,12,4,0" />
+            </StackPanel>
+        </Grid>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Отмена" Click="Cancel_Click" />
+            <Button Content="Создать заказ" Click="Create_Click" />
+        </StackPanel>
+    </Grid>
+</Window>
