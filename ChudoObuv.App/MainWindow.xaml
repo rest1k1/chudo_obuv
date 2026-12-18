@@ -78,10 +78,11 @@
                                     <Image Grid.Column="0" Source="{Binding ImagePath}" Width="130" Height="130"
                                            Stretch="Uniform" Margin="0,0,12,0" />
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Manufacturer, StringFormat={}{0} | }"
-                                                   FontSize="18" FontWeight="Bold" />
-                                        <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold"
-                                                   TextWrapping="Wrap" />
+                                        <TextBlock FontSize="18" FontWeight="Bold" TextWrapping="Wrap">
+                                            <Run Text="{Binding Manufacturer}" />
+                                            <Run Text=" | " />
+                                            <Run Text="{Binding Title}" />
+                                        </TextBlock>
                                         <TextBlock Text="{Binding Category, StringFormat=Категория: {0}}" Margin="0,5,0,0" />
                                         <TextBlock Text="{Binding AvailabilityText, StringFormat=Количество: {0}}" />
                                         <TextBlock Text="{Binding Material, StringFormat=Состав: {0}}" TextWrapping="Wrap" />
