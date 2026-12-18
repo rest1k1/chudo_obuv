@@ -10,17 +10,17 @@
             <Setter Property="Foreground" Value="White" />
             <Setter Property="Padding" Value="12,7" />
             <Setter Property="Margin" Value="4" />
-            <Setter Property="FontFamily" Value="Calibri" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
         </Style>
         <Style TargetType="TextBox">
             <Setter Property="Padding" Value="6" />
             <Setter Property="Margin" Value="4" />
-            <Setter Property="FontFamily" Value="Calibri" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
         </Style>
         <Style TargetType="ComboBox">
             <Setter Property="Padding" Value="5" />
             <Setter Property="Margin" Value="4" />
-            <Setter Property="FontFamily" Value="Calibri" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
         </Style>
     </Application.Resources>
 </Application>
