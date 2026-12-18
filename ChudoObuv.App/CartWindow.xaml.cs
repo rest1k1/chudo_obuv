@@ -33,6 +33,80 @@ public partial class CartWindow : Window
         }
     }
 
+    private void ChangeAmount_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement
+            {
+                Tag: string action,
+                DataContext: CartLine line
+            })
+        {
+            return;
+        }
+
+        if (action == "decrease")
+        {
+            if (line.Amount == 1)
+            {
+                MessageBox.Show(
+                    "Количество не может быть меньше одной пары. Чтобы убрать позицию, нажмите «Удалить».",
+                    "Минимальное количество",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            ReplaceCartLine(line, line.Amount - 1);
+            return;
+        }
+
+        if (action != "increase")
+        {
+            return;
+        }
+
+        try
+        {
+            int availableAmount = StoreRepository.GetSizes(line.Product.ProductId)
+                .FirstOrDefault(size => size.Size == line.Size)
+                ?.AvailableAmount ?? 0;
+            int amountInCart = AppState.Cart
+                .Where(item =>
+                    item.Product.ProductId == line.Product.ProductId &&
+                    item.Size == line.Size)
+                .Sum(item => item.Amount);
+            if (amountInCart >= availableAmount)
+            {
+                MessageBox.Show(
+                    $"Для размера {line.Size:0.##} доступно {availableAmount} пар. Уменьшите количество или удалите позицию.",
+                    "Недостаточно товара",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            ReplaceCartLine(line, line.Amount + 1);
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(
+                $"Не удалось изменить количество товара.\n{exception.GetBaseException().Message}",
+                "Ошибка изменения количества",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+
+    private void ReplaceCartLine(CartLine line, int amount)
+    {
+        int index = AppState.Cart.IndexOf(line);
+        if (index >= 0)
+        {
+            AppState.Cart[index] = line with { Amount = amount };
+            UpdateTotal();
+        }
+    }
+
     private void Checkout_Click(object sender, RoutedEventArgs e)
     {
         if (AppState.CurrentUser is null)

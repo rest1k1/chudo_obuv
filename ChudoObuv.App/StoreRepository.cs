@@ -6,6 +6,17 @@ namespace ChudoObuv;
 
 public static class StoreRepository
 {
+    private const string DiscountedPriceExpression = """
+        CASE WHEN NOT EXISTS (
+            SELECT 1
+            FROM OrderItem AS previousItem
+            JOIN "Order" AS previousOrder ON previousOrder.OrderId = previousItem.OrderId
+            WHERE previousItem.ProductId = p.ProductId
+              AND date(previousOrder.OrderDate) >= $previousMonthStart
+              AND date(previousOrder.OrderDate) < $currentMonthStart
+        ) THEN ROUND(p.Price * 0.75, 2) ELSE p.Price END
+        """;
+
     private static readonly string DatabaseDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Чудо Обувь");
@@ -26,6 +37,7 @@ public static class StoreRepository
         check.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'Product';";
         if (check.ExecuteScalar() is not null)
         {
+            EnsureOrderItemRelationships(connection);
             return;
         }
 
@@ -38,6 +50,82 @@ public static class StoreRepository
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = File.ReadAllText(scriptPath);
         command.ExecuteNonQuery();
+        EnsureOrderItemRelationships(connection);
+    }
+
+    private static void EnsureOrderItemRelationships(SqliteConnection connection)
+    {
+        HashSet<(string Table, string From, string To)> expected =
+        [
+            ("Order", "OrderId", "OrderId"),
+            ("Product", "ProductId", "ProductId"),
+            ("Size", "Size", "Size")
+        ];
+        HashSet<(string Table, string From, string To)> actual = [];
+
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA foreign_key_list('OrderItem');";
+            using SqliteDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                actual.Add((reader.GetString(2), reader.GetString(3), reader.GetString(4)));
+            }
+        }
+
+        if (actual.SetEquals(expected))
+        {
+            return;
+        }
+
+        using (SqliteCommand command = connection.CreateCommand())
+        {
+            command.CommandText = "PRAGMA foreign_keys = OFF;";
+            command.ExecuteNonQuery();
+        }
+
+        try
+        {
+            using SqliteTransaction transaction = connection.BeginTransaction();
+            using SqliteCommand command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = """
+                CREATE TABLE OrderItem_rebuilt (
+                    OrderId INTEGER NOT NULL,
+                    ProductId INTEGER NOT NULL,
+                    Size REAL NOT NULL,
+                    Amount INTEGER NOT NULL CHECK (Amount > 0),
+                    PRIMARY KEY (OrderId, ProductId, Size),
+                    FOREIGN KEY (OrderId) REFERENCES "Order"(OrderId)
+                        ON UPDATE CASCADE ON DELETE CASCADE,
+                    FOREIGN KEY (ProductId) REFERENCES Product(ProductId)
+                        ON UPDATE CASCADE ON DELETE RESTRICT,
+                    FOREIGN KEY (Size) REFERENCES Size(Size)
+                        ON UPDATE CASCADE ON DELETE RESTRICT
+                );
+                INSERT INTO OrderItem_rebuilt (OrderId, ProductId, Size, Amount)
+                    SELECT OrderId, ProductId, Size, Amount FROM OrderItem;
+                DROP TABLE OrderItem;
+                ALTER TABLE OrderItem_rebuilt RENAME TO OrderItem;
+                """;
+            command.ExecuteNonQuery();
+            transaction.Commit();
+        }
+        finally
+        {
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "PRAGMA foreign_keys = ON;";
+            command.ExecuteNonQuery();
+        }
+
+        using SqliteCommand check = connection.CreateCommand();
+        check.CommandText = "PRAGMA foreign_key_check;";
+        using SqliteDataReader violations = check.ExecuteReader();
+        if (violations.Read())
+        {
+            throw new InvalidOperationException(
+                "После обновления связей таблицы OrderItem обнаружено нарушение ссылочной целостности.");
+        }
     }
 
     public static StoreUser? FindUser(string login)
@@ -63,23 +151,27 @@ public static class StoreRepository
         string category,
         string sort)
     {
+        AddDiscountPeriod(out string previousMonthStart, out string currentMonthStart);
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = $$"""
             SELECT p.ProductId, p.Category, p.Subcategory, p.Manufacturer, p.Title,
                    p.Picture, p.Material, p.Description, p.Price,
+                   {{DiscountedPriceExpression}} AS DisplayPrice,
                    COALESCE(SUM(si.AvailableAmount), 0) AS AvailableAmount
             FROM Product AS p
             LEFT JOIN StockItem AS si ON si.ProductId = p.ProductId
             WHERE ($category = '' OR p.Category = $category)
             GROUP BY p.ProductId
             ORDER BY
-              CASE WHEN $sort = 'price_asc' THEN p.Price END ASC,
-              CASE WHEN $sort = 'price_desc' THEN p.Price END DESC,
+              CASE WHEN $sort = 'price_asc' THEN DisplayPrice END ASC,
+              CASE WHEN $sort = 'price_desc' THEN DisplayPrice END DESC,
               p.ProductId;
             """;
         command.Parameters.AddWithValue("$category", category);
         command.Parameters.AddWithValue("$sort", sort);
+        command.Parameters.AddWithValue("$previousMonthStart", previousMonthStart);
+        command.Parameters.AddWithValue("$currentMonthStart", currentMonthStart);
 
         List<Product> products = [];
         using SqliteDataReader reader = command.ExecuteReader();
@@ -114,11 +206,13 @@ public static class StoreRepository
 
     public static Product? GetProduct(int productId)
     {
+        AddDiscountPeriod(out string previousMonthStart, out string currentMonthStart);
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = $$"""
             SELECT p.ProductId, p.Category, p.Subcategory, p.Manufacturer, p.Title,
                    p.Picture, p.Material, p.Description, p.Price,
+                   {{DiscountedPriceExpression}} AS DisplayPrice,
                    COALESCE(SUM(si.AvailableAmount), 0) AS AvailableAmount
             FROM Product AS p
             LEFT JOIN StockItem AS si ON si.ProductId = p.ProductId
@@ -126,6 +220,8 @@ public static class StoreRepository
             GROUP BY p.ProductId;
             """;
         command.Parameters.AddWithValue("$productId", productId);
+        command.Parameters.AddWithValue("$previousMonthStart", previousMonthStart);
+        command.Parameters.AddWithValue("$currentMonthStart", currentMonthStart);
         using SqliteDataReader reader = command.ExecuteReader();
         return reader.Read() ? ReadProduct(reader) : null;
     }
@@ -175,12 +271,14 @@ public static class StoreRepository
 
     public static List<OrderSummary> GetOrders()
     {
+        AddDiscountPeriod(out string previousMonthStart, out string currentMonthStart);
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = $$"""
             SELECT o.OrderId, o.OrderDate,
                    u.Surname || ' ' || u.Name || ' ' || u.Patronymic,
-                   u.Login, COUNT(oi.OrderId), COALESCE(SUM(oi.Amount * p.Price), 0)
+                   u.Login, COUNT(oi.OrderId),
+                   COALESCE(SUM(oi.Amount * ({{DiscountedPriceExpression}})), 0)
             FROM "Order" AS o
             JOIN User AS u ON u.UserId = o.UserId
             LEFT JOIN OrderItem AS oi ON oi.OrderId = o.OrderId
@@ -188,6 +286,8 @@ public static class StoreRepository
             GROUP BY o.OrderId
             ORDER BY o.OrderDate DESC, o.OrderId DESC;
             """;
+        command.Parameters.AddWithValue("$previousMonthStart", previousMonthStart);
+        command.Parameters.AddWithValue("$currentMonthStart", currentMonthStart);
         using SqliteDataReader reader = command.ExecuteReader();
         List<OrderSummary> orders = [];
         while (reader.Read())
@@ -206,17 +306,20 @@ public static class StoreRepository
 
     public static List<OrderLine> GetOrderLines(int orderId)
     {
+        AddDiscountPeriod(out string previousMonthStart, out string currentMonthStart);
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = """
+        command.CommandText = $$"""
             SELECT oi.OrderId, oi.ProductId, oi.Size, p.Title, p.Manufacturer,
-                   oi.Amount, p.Price
+                   oi.Amount, {{DiscountedPriceExpression}} AS UnitPrice
             FROM OrderItem AS oi
             JOIN Product AS p ON p.ProductId = oi.ProductId
             WHERE oi.OrderId = $orderId
             ORDER BY p.Title, oi.Size;
             """;
         command.Parameters.AddWithValue("$orderId", orderId);
+        command.Parameters.AddWithValue("$previousMonthStart", previousMonthStart);
+        command.Parameters.AddWithValue("$currentMonthStart", currentMonthStart);
         using SqliteDataReader reader = command.ExecuteReader();
         List<OrderLine> lines = [];
         while (reader.Read())
@@ -464,6 +567,16 @@ public static class StoreRepository
             reader.GetString(6),
             reader.IsDBNull(7) ? "" : reader.GetString(7),
             reader.GetDecimal(8),
-            reader.GetInt32(9));
+            reader.GetDecimal(9),
+            reader.GetInt32(10));
+    }
+
+    private static void AddDiscountPeriod(
+        out string previousMonthStart,
+        out string currentMonthStart)
+    {
+        DateTime currentMonth = new(DateTime.Now.Year, DateTime.Now.Month, 1);
+        previousMonthStart = currentMonth.AddMonths(-1).ToString("yyyy-MM-dd");
+        currentMonthStart = currentMonth.ToString("yyyy-MM-dd");
     }
 }

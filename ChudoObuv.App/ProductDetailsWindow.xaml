@@ -7,7 +7,7 @@
         MinHeight="540"
         MinWidth="700"
         WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI"
+        FontFamily="Calibri"
         Icon="/Assets/Чудо Обувь.ico"
         Background="#FFFFFF">
     <Grid Margin="16">

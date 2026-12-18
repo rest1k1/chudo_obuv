@@ -7,7 +7,7 @@
         MinHeight="620"
         MinWidth="900"
         WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI"
+        FontFamily="Calibri"
         Icon="/Assets/Чудо Обувь.ico"
         Background="#FFFFFF">
     <Grid Margin="14">
@@ -60,7 +60,7 @@
                           CanUserAddRows="False" SelectionMode="Single">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Модель" Binding="{Binding ProductTitle}" Width="2*" />
-                        <DataGridTextColumn Header="Производство" Binding="{Binding Manufacturer}" Width="*" />
+                        <DataGridTextColumn Header="Производитель" Binding="{Binding Manufacturer}" Width="*" />
                         <DataGridTextColumn Header="Размер" Binding="{Binding Size, StringFormat=0.##}" Width="80" />
                         <DataGridTextColumn Header="Количество" Binding="{Binding Amount}" Width="100" />
                         <DataGridTextColumn Header="Цена за пару" Binding="{Binding UnitPrice, StringFormat={}{0:N2} ₽}" Width="120" />
