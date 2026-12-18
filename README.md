@@ -15,15 +15,60 @@
 
 ## Запуск в Windows
 
-Для запуска на компьютере Windows создайте самодостаточную публикацию командой
-`publish-windows.ps1`. На компьютере, где запускается приложение, установка
-.NET и SQL Server не требуется. Запустите `publish/win-x64/Чудо Обувь.exe`.
-База SQLite создаётся при первом запуске в
-`%LOCALAPPDATA%\Чудо Обувь\shoe_store.db`.
+### Создание публикации
 
-Если папки публикации ещё нет, в Windows откройте `ChudoObuv.sln` в Visual
-Studio 2022 либо выполните `publish-windows.ps1` в PowerShell. Скрипт создаёт
-самодостаточную Windows x64 публикацию.
+Для сборки нужен .NET SDK и Git. Проект нацелен на `net8.0-windows`.
+Проверьте установленные SDK командой `dotnet --list-sdks`: установленный SDK
+`11.0.100` можно попробовать использовать для публикации. Список рантаймов
+командой `dotnet --list-runtimes` не подтверждает наличие SDK.
+
+Откройте PowerShell и выполните:
+
+```powershell
+git clone https://github.com/rest1k1/chudo_obuv.git
+cd chudo_obuv
+dotnet --list-sdks
+Set-ExecutionPolicy -Scope Process Bypass
+.\publish-windows.ps1
+```
+
+Изменение политики действует только в текущем окне PowerShell. Если вы уже
+находитесь в папке проекта и PowerShell запрещает запуск скрипта, выполните
+только две последние команды.
+
+Если вы работаете в командной строке Windows (cmd), выполните там:
+
+```cmd
+git clone https://github.com/rest1k1/chudo_obuv.git
+cd chudo_obuv
+dotnet --list-sdks
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\publish-windows.ps1"
+```
+
+Скрипт создаст папку `publish\win-x64`. Чтобы запустить приложение в PowerShell:
+
+```powershell
+& ".\publish\win-x64\Чудо Обувь.exe"
+```
+
+В cmd запустите:
+
+```cmd
+".\publish\win-x64\Чудо Обувь.exe"
+```
+
+Если сборка сообщает, что не найден SDK или пакет для `net8.0-windows`,
+установите .NET 8 SDK и компонент **Разработка классических приложений .NET**
+в Visual Studio Installer, затем повторите публикацию. Рантаймы .NET 10/11
+сами по себе не заменяют SDK для сборки.
+
+### Запуск на другом компьютере
+
+Скопируйте на компьютер целиком папку `publish\win-x64` и запустите
+`Чудо Обувь.exe`. Это самодостаточная публикация для Windows x64: на
+компьютере запуска не требуются Visual Studio, .NET или SQL Server. При первом
+запуске база SQLite создаётся в
+`%LOCALAPPDATA%\Чудо Обувь\shoe_store.db`.
 
 ## Вход
 
