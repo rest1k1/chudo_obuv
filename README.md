@@ -35,20 +35,11 @@ Studio 2022 либо выполните `publish-windows.ps1` в PowerShell. С�
 
 Пароль вводить не нужно.
 
-## Диаграмма в SSMS
-
-Файл `database_ssms.sql` создаёт пустую базу SQL Server `ChudoObuvDiagram` с таблицами и связями для ER-диаграммы. Он нужен только для SSMS и не меняет SQLite-базу приложения.
-
-1. Откройте `database_ssms.sql` в SQL Server Management Studio и выполните скрипт.
-2. В Object Explorer обновите список баз, раскройте `ChudoObuvDiagram` → `Database Diagrams` и выберите `New Database Diagram`.
-3. Добавьте все семь таблиц и сохраните диаграмму. Если SSMS предложит создать служебные объекты диаграмм, подтвердите.
-
 ## Файлы результата
 
 - `ChudoObuv.sln` и `ChudoObuv.App/` — исходный код WPF-приложения.
 - `database.sql` — схема SQLite и импортированные данные.
-- `database_ssms.sql` — схема SQL Server для создания диаграммы в SSMS.
-- `schema.pdf` — ER-диаграмма по заданной схеме.
+- `diagram.chudo_obuv.pdf` — ER-диаграмма базы данных.
 - `publish/win-x64/` — исполняемая самодостаточная публикация для Windows x64.
 При первом запуске скрипт создаёт локальную базу из `database.sql`; существующая
 база пользователя не перезаписывается.
