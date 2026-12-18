@@ -31,7 +31,7 @@ public partial class ProductDetailsWindow : Window
         TitleText.Text = _product.Title;
         ManufacturerText.Text = $"Производство: {_product.Manufacturer}";
         CategoryText.Text = $"Категория: {_product.Category} / {_product.Subcategory}";
-        PriceText.Text = $"Цена: {_product.DisplayPrice:N2} ₽";
+        PriceText.Text = $"Цена: {_product.Price:N2} ₽";
         MaterialText.Text = $"Состав: {_product.Material}";
         DescriptionText.Text = $"Описание: {_product.Description}";
         List<StockSize> sizes = StoreRepository.GetSizes(productId);

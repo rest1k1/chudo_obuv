@@ -63,34 +63,21 @@ public static class StoreRepository
         string category,
         string sort)
     {
-        DateTime thisMonth = new(DateTime.Now.Year, DateTime.Now.Month, 1);
-        string previousMonthStart = thisMonth.AddMonths(-1).ToString("yyyy-MM-dd");
-        string thisMonthStart = thisMonth.ToString("yyyy-MM-dd");
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = """
             SELECT p.ProductId, p.Category, p.Subcategory, p.Manufacturer, p.Title,
                    p.Picture, p.Material, p.Description, p.Price,
-                   CASE WHEN NOT EXISTS (
-                       SELECT 1
-                       FROM OrderItem AS oi
-                       JOIN "Order" AS o ON o.OrderId = oi.OrderId
-                       WHERE oi.ProductId = p.ProductId
-                         AND date(o.OrderDate) >= $previousMonthStart
-                         AND date(o.OrderDate) < $thisMonthStart
-                   ) THEN p.Price * 0.75 ELSE p.Price END AS DisplayPrice,
                    COALESCE(SUM(si.AvailableAmount), 0) AS AvailableAmount
             FROM Product AS p
             LEFT JOIN StockItem AS si ON si.ProductId = p.ProductId
             WHERE ($category = '' OR p.Category = $category)
             GROUP BY p.ProductId
             ORDER BY
-              CASE WHEN $sort = 'price_asc' THEN DisplayPrice END ASC,
-              CASE WHEN $sort = 'price_desc' THEN DisplayPrice END DESC,
+              CASE WHEN $sort = 'price_asc' THEN p.Price END ASC,
+              CASE WHEN $sort = 'price_desc' THEN p.Price END DESC,
               p.ProductId;
             """;
-        command.Parameters.AddWithValue("$previousMonthStart", previousMonthStart);
-        command.Parameters.AddWithValue("$thisMonthStart", thisMonthStart);
         command.Parameters.AddWithValue("$category", category);
         command.Parameters.AddWithValue("$sort", sort);
 
@@ -127,20 +114,11 @@ public static class StoreRepository
 
     public static Product? GetProduct(int productId)
     {
-        DateTime thisMonth = new(DateTime.Now.Year, DateTime.Now.Month, 1);
         using SqliteConnection connection = OpenConnection();
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = """
             SELECT p.ProductId, p.Category, p.Subcategory, p.Manufacturer, p.Title,
                    p.Picture, p.Material, p.Description, p.Price,
-                   CASE WHEN NOT EXISTS (
-                       SELECT 1
-                       FROM OrderItem AS oi
-                       JOIN "Order" AS o ON o.OrderId = oi.OrderId
-                       WHERE oi.ProductId = p.ProductId
-                         AND date(o.OrderDate) >= $previousMonthStart
-                         AND date(o.OrderDate) < $thisMonthStart
-                   ) THEN p.Price * 0.75 ELSE p.Price END AS DisplayPrice,
                    COALESCE(SUM(si.AvailableAmount), 0) AS AvailableAmount
             FROM Product AS p
             LEFT JOIN StockItem AS si ON si.ProductId = p.ProductId
@@ -148,8 +126,6 @@ public static class StoreRepository
             GROUP BY p.ProductId;
             """;
         command.Parameters.AddWithValue("$productId", productId);
-        command.Parameters.AddWithValue("$previousMonthStart", thisMonth.AddMonths(-1).ToString("yyyy-MM-dd"));
-        command.Parameters.AddWithValue("$thisMonthStart", thisMonth.ToString("yyyy-MM-dd"));
         using SqliteDataReader reader = command.ExecuteReader();
         return reader.Read() ? ReadProduct(reader) : null;
     }
@@ -488,7 +464,6 @@ public static class StoreRepository
             reader.GetString(6),
             reader.IsDBNull(7) ? "" : reader.GetString(7),
             reader.GetDecimal(8),
-            reader.GetDecimal(9),
-            reader.GetInt32(10));
+            reader.GetInt32(9));
     }
 }

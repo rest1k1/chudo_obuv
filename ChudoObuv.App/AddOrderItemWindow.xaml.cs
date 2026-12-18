@@ -47,7 +47,7 @@ public partial class AddOrderItemWindow : Window
             .ToList();
         SizeBox.ItemsSource = sizes;
         SizeBox.SelectedIndex = sizes.Count > 0 ? 0 : -1;
-        SelectedProductText.Text = $"{product.Title}\n{product.Manufacturer}\nЦена: {product.DisplayPrice:N2} ₽";
+        SelectedProductText.Text = $"{product.Title}\n{product.Manufacturer}\nЦена: {product.Price:N2} ₽";
     }
 
     private void Add_Click(object sender, RoutedEventArgs e)

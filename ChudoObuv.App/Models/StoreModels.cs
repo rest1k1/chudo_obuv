@@ -30,7 +30,6 @@ public sealed record Product(
     string Material,
     string Description,
     decimal Price,
-    decimal DisplayPrice,
     int AvailableAmount)
 {
     public string ImagePath
@@ -54,7 +53,7 @@ public sealed record StockSize(double Size, int AvailableAmount)
 
 public sealed record CartLine(Product Product, double Size, int Amount)
 {
-    public decimal UnitPrice => Product.DisplayPrice;
+    public decimal UnitPrice => Product.Price;
     public decimal Total => UnitPrice * Amount;
 }
 
