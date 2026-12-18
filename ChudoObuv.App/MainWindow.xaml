@@ -9,7 +9,7 @@
         MinWidth="900"
         WindowStartupLocation="CenterScreen"
         FontFamily="Segoe UI"
-        Icon="Assets/Чудо Обувь.ico"
+        Icon="/Assets/Чудо Обувь.ico"
         Background="#FFFFFF">
     <Window.Resources>
         <local:StockBrushConverter x:Key="StockBrushConverter" />
@@ -22,7 +22,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Image Grid.Column="0" Source="Assets/logo.png" Height="56" Stretch="Uniform" />
+                <Image Grid.Column="0" Source="/Assets/logo.png" Height="56" Stretch="Uniform" />
                 <TextBlock Grid.Column="1" Text="Чудо Обувь" FontSize="26" FontWeight="Bold"
                            VerticalAlignment="Center" HorizontalAlignment="Center" />
                 <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">

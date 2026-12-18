@@ -21,5 +21,7 @@
     <Content Include="Assets\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Remove="Assets\logo.png;Assets\Чудо Обувь.ico" />
+    <Resource Include="Assets\logo.png;Assets\Чудо Обувь.ico" />
   </ItemGroup>
 </Project>

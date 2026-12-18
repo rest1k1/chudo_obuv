@@ -8,7 +8,7 @@
         MinWidth="650"
         WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI"
-        Icon="Assets/Чудо Обувь.ico"
+        Icon="/Assets/Чудо Обувь.ico"
         Background="#FFFFFF">
     <Grid Margin="18">
         <Grid.RowDefinitions>
