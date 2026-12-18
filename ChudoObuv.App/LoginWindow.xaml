@@ -16,7 +16,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <TextBlock Text="Введите логин из списка пользователей" FontSize="17" Margin="4" />
+        <TextBlock Text="Введите логин" FontSize="17" Margin="4" />
         <TextBox x:Name="LoginBox" Grid.Row="1" />
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right"
                     VerticalAlignment="Bottom">
