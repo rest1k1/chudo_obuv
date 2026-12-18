@@ -59,6 +59,11 @@
             <Grid Grid.Row="1">
                 <ListView x:Name="ProductsList" BorderThickness="0"
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Border Margin="4" Padding="10" BorderBrush="#70B2AF" BorderThickness="1"
