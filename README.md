@@ -15,11 +15,11 @@
 
 ## Запуск в Windows
 
-Для запуска подготовлена самодостаточная публикация `publish/win-x64`:
-установка .NET и SQL Server не требуется. Распакуйте папку целиком и запустите
-`Чудо Обувь.exe`. База SQLite создаётся при первом запуске в
+Для запуска на компьютере Windows создайте самодостаточную публикацию командой
+`publish-windows.ps1`. На компьютере, где запускается приложение, установка
+.NET и SQL Server не требуется. Запустите `publish/win-x64/Чудо Обувь.exe`.
+База SQLite создаётся при первом запуске в
 `%LOCALAPPDATA%\Чудо Обувь\shoe_store.db`.
-Готовый архив для Windows можно скачать в разделе [Releases](https://github.com/rest1k1/chudo_obuv/releases/latest).
 
 Если папки публикации ещё нет, в Windows откройте `ChudoObuv.sln` в Visual
 Studio 2022 либо выполните `publish-windows.ps1` в PowerShell. Скрипт создаёт
@@ -40,7 +40,7 @@ Studio 2022 либо выполните `publish-windows.ps1` в PowerShell. С�
 - `ChudoObuv.sln` и `ChudoObuv.App/` - исходный код WPF-приложения.
 - `database.sql` - схема SQLite и импортированные данные.
 - `diagram.chudo_obuv.pdf` - ER-диаграмма базы данных.
-- `publish/win-x64/` - исполняемая самодостаточная публикация для Windows x64.
+- `publish/win-x64/` - самодостаточная публикация Windows x64, создаваемая скриптом.
 При первом запуске скрипт создаёт локальную базу из `database.sql`; существующая
 база пользователя не перезаписывается.
 
